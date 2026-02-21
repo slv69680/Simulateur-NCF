@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulateur Immo - Financement Complet</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #dbeafe;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+            margin: 1rem;
+        }
+
+        /* --- Style du Logo --- */
+        .logo-wrapper {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .logo-img {
+            max-width: 180px; /* Ajuste la largeur maximale ici */
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        h1 { font-size: 1.4rem; text-align: center; margin-bottom: 1.5rem; color: #0f172a; }
+
+        .input-group {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .loyer-val { color: var(--primary); font-size: 1.6rem; font-weight: 800; }
+
+        input[type=range] {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            appearance: none;
+            width: 26px; height: 26px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        }
+
+        .main-card {
+            background: var(--primary);
+            color: white;
+            padding: 1.8rem 1.5rem;
+            border-radius: 1.2rem;
+            text-align: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .main-card span { font-size: 0.85rem; text-transform: uppercase; opacity: 0.9; font-weight: 700; letter-spacing: 1px; }
+        .main-card .price { display: block; font-size: 2.8rem; font-weight: 900; margin-top: 5px; }
+
+        .selector-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: block;
+            text-transform: uppercase;
+        }
+
+        .toggle-group {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            position: relative;
+            border: 1px solid #e2e8f0;
+        }
+
+        .toggle-group input { display: none; }
+
+        .toggle-group label {
+            flex: 1;
+            padding: 8px 0;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            z-index: 1;
+            transition: color 0.3s ease;
+            color: var(--text-muted);
+        }
+
+        .toggle-group input:checked + label { color: var(--primary); }
+
+        .glider {
+            position: absolute;
+            height: calc(100% - 8px);
+            background: white;
+            border-radius: 7px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glider-notaire { width: calc(50% - 4px); }
+        #ancien:checked ~ .glider-notaire { transform: translateX(0); }
+        #neuf:checked ~ .glider-notaire { transform: translateX(100%); }
+
+        .glider-apport { width: calc(25% - 4px); }
+        #appMin:checked ~ .glider-apport { transform: translateX(0); }
+        #app10:checked ~ .glider-apport { transform: translateX(100%); }
+        #app15:checked ~ .glider-apport { transform: translateX(200%); }
+        #app20:checked ~ .glider-apport { transform: translateX(300%); }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .stat-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 1rem;
+            border-radius: 1rem;
+        }
+
+        .stat-item.full { grid-column: span 2; background: #f0fdf4; border-color: #bbf7d0; }
+
+        .stat-item span { display: block; font-size: 0.75rem; color: var(--text-muted); font-weight: 700; margin-bottom: 5px; text-transform: uppercase; }
+        .stat-item strong { font-size: 1.2rem; color: #0f172a; }
+
+        .badge-info {
+            font-size: 0.65rem;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 8px;
+            font-weight: 700;
+        }
+
+        .footer {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2rem;
+            line-height: 1.6;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo-wrapper">
+        <img src="ncf.png" alt="Mon Logo" class="logo-img">
+    </div>
+<br>
+    <h1>Simulateur d'Acquisition</h1>
+
+    <div class="input-group">
+        <div class="label-row">
+            <span>Loyer Mensuel</span>
+            <span class="loyer-val" id="loyerOut">1 600 €</span>
+        </div>
+        <input type="range" id="loyerIn" min="1600" max="15000" step="50" value="1600" oninput="update()">
+    </div>
+
+    <div class="main-card">
+        <span>Prix d'achat</span>
+        <div class="price" id="prixOut">0 €</div>
+    </div>
+
+    <span class="selector-label">Type de bien</span>
+    <div class="toggle-group">
+        <input type="radio" id="ancien" name="typeBien" value="0.08" checked onchange="update()">
+        <label for="ancien">Ancien (8%)</label>
+        
+        <input type="radio" id="neuf" name="typeBien" value="0.03" onchange="update()">
+        <label for="neuf">Neuf (3%)</label>
+        <div class="glider glider-notaire"></div>
+    </div>
+
+    <span class="selector-label">Niveau d'apport sur le prix</span>
+    <div class="toggle-group">
+        <input type="radio" id="appMin" name="lvlApport" value="0" checked onchange="update()">
+        <label for="appMin">Min.</label>
+        <input type="radio" id="app10" name="lvlApport" value="0.10" onchange="update()">
+        <label for="app10">10%</label>
+        <input type="radio" id="app15" name="lvlApport" value="0.15" onchange="update()">
+        <label for="app15">15%</label>
+        <input type="radio" id="app20" name="lvlApport" value="0.20" onchange="update()">
+        <label for="app20">20%</label>
+        <div class="glider glider-apport"></div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-item full">
+            <span>Capital emprunté</span>
+            <strong id="empruntOut">0 €</strong>
+        </div>
+        <div class="stat-item">
+            <span>Mensualité</span>
+            <strong id="mensOut">0 €</strong>
+            <div class="badge-info">HORS ASSURANCE</div>
+        </div>
+        <div class="stat-item">
+            <span>Apport total</span>
+            <strong id="apportOut">0 €</strong>
+            <div class="badge-info" id="notaireTxt">INCLUT FRAIS</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <b>Hypothèses de travail :</b> <br>Prêt sur 180 mois à 3,30% (taux nominal).<br>Provision de 500€/mois.<br> 
+        <b>L'apport total inclut :</b> Le % d'apport sélectionné + Frais de notaire + Honoraires d’agence (3%) + Coût de la garantie (1%) + Frais de dossier (1000€).
+    </div>
+</div>
+
+<script>
+    function update() {
+        const slider = document.getElementById('loyerIn');
+        const loyer = parseInt(slider.value);
+        document.getElementById('loyerOut').innerText = loyer.toLocaleString() + " €";
+
+        const tauxNotaire = parseFloat(document.querySelector('input[name="typeBien"]:checked').value);
+        const ratioApportPrix = parseFloat(document.querySelector('input[name="lvlApport"]:checked').value);
+        document.getElementById('notaireTxt').innerText = "NOTAIRE " + (tauxNotaire * 100) + "% + FRAIS";
+
+        const mensualite = loyer - 500;
+        const tauxMensuel = (3.3 / 100) / 12;
+        const nbMois = 180;
+        
+        const capitalEmprunte = mensualite * (1 - Math.pow(1 + tauxMensuel, -nbMois)) / tauxMensuel;
+        const prixAchat = capitalEmprunte / (1 - ratioApportPrix);
+
+        const partPrix = prixAchat * ratioApportPrix;
+        const fraisProportionnels = prixAchat * (tauxNotaire + 0.03 + 0.01);
+        const apportTotal = partPrix + fraisProportionnels + 1000;
+
+        document.getElementById('prixOut').innerText = Math.round(prixAchat).toLocaleString() + " €";
+        document.getElementById('empruntOut').innerText = Math.round(capitalEmprunte).toLocaleString() + " €";
+        document.getElementById('mensOut').innerText = Math.round(mensualite).toLocaleString() + " €";
+        document.getElementById('apportOut').innerText = Math.round(apportTotal).toLocaleString() + " €";
+    }
+
+    window.onload = update;
+</script>
+
+</body>
+</html>
